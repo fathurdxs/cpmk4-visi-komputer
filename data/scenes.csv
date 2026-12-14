@@ -1,0 +1,11 @@
+# Satu baris = satu skenario compositing. Path relatif terhadap folder data/.
+# Wajib: scene, fg, bg, dan salah satu dari trimap / mask. Kolom lain boleh kosong.
+#   trimap        : trimap buatan sendiri (hitam BG, abu-abu unknown, putih FG)  <- metode wajib (D3 mod 2 = 0)
+#   mask          : mask biner; dipakai untuk ablation lebar band trimap
+#   ref           : foto acuan (objek yang sama benar-benar dipotret di lokasi latar, dari posisi kamera yang sama)
+#   pos_x, pos_y  : posisi tengah-bawah objek di latar (pecahan 0..1); tinggi: tinggi objek (pecahan tinggi latar)
+#   zoom          : kotak zoom "x;y;w;h" pada citra komposit (kosong = otomatis di tepi halus)
+#   kondisi       : tepi_halus / beda_cahaya / ... (untuk judul grid)
+# Contoh (hapus tanda # setelah file tersedia):
+# s01_tanaman,raw/foto_01.jpg,raw/foto_02.jpg,anotasi/trimap_01.png,anotasi/mask_01.png,raw/foto_03_acuan.jpg,0.5,0.95,0.45,,tepi_halus
+scene,fg,bg,trimap,mask,ref,pos_x,pos_y,tinggi,zoom,kondisi

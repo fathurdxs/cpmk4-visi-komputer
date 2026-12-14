@@ -1,0 +1,10 @@
+# Bobot pretrained tidak di-commit (LPIPS/AlexNet diunduh otomatis: scripts/unduh_bobot.py)
+*.pth
+*.pt
+# Turunan yang bisa dibuat ulang
+data/kerja/
+results/demo/
+__pycache__/
+.ipynb_checkpoints/
+# Materi kuliah
+*.pdf
