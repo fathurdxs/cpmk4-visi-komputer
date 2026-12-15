@@ -4,8 +4,11 @@
 #   mask          : mask biner; dipakai untuk ablation lebar band trimap
 #   ref           : foto acuan (objek yang sama benar-benar dipotret di lokasi latar, dari posisi kamera yang sama)
 #   pos_x, pos_y  : posisi tengah-bawah objek di latar (pecahan 0..1); tinggi: tinggi objek (pecahan tinggi latar)
+#                   KOSONGKAN pos_x jika ada ref -> posisi diambil otomatis dari letak objek di foto acuan
 #   zoom          : kotak zoom "x;y;w;h" pada citra komposit (kosong = otomatis di tepi halus)
 #   kondisi       : tepi_halus / beda_cahaya / ... (untuk judul grid)
 # Contoh (hapus tanda # setelah file tersedia):
 # s01_tanaman,raw/foto_01.jpg,raw/foto_02.jpg,anotasi/trimap_01.png,anotasi/mask_01.png,raw/foto_03_acuan.jpg,0.5,0.95,0.45,,tepi_halus
 scene,fg,bg,trimap,mask,ref,pos_x,pos_y,tinggi,zoom,kondisi
+s01_mawar,raw/IMG_5386.HEIC,raw/IMG_5400.HEIC,anotasi/trimap_5386.png,,raw/IMG_5399.HEIC,,,,,tepi halus + wadah transparan (kamar -> ruang tengah)
+s02_kreatin,raw/IMG_5403.HEIC,raw/IMG_5407.HEIC,anotasi/trimap_5403.png,,raw/IMG_5406.HEIC,,,,,tepi tegas (kamar -> lorong)
