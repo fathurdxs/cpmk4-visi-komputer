@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 from . import compositing as comp
+from .acuan import posisi_dari_acuan, selaraskan
 from .harmonize import harmonisasi_lab
 from .io_utils import baca_gray, baca_rgb
 from .matting import closed_form_matte, estimasi_foreground, rapikan_trimap, trimap_dari_mask
@@ -82,13 +83,22 @@ def komposit_semua(img, matte, bg, p: Param, metode=METODE):
     return lap, hasil, waktu
 
 
-def baca_scene(fg, bg, p: Param, trimap=None, mask=None, ref=None):
-    """Baca semua berkas satu scene pada ukuran kerja yang sama."""
+def baca_scene(fg, bg, p: Param, trimap=None, mask=None, ref=None, posisi_dari_ref=False):
+    """Baca semua berkas satu scene pada ukuran kerja yang sama.
+
+    Foto acuan diselaraskan ke latar (homography). Jika posisi_dari_ref=True,
+    pos_x/pos_y/tinggi pada p diisi dari letak objek di foto acuan, supaya
+    komposit dan acuan bisa dibandingkan piksel demi piksel.
+    Mengembalikan (img, latar, trimap, acuan, info_acuan).
+    """
     img = baca_rgb(fg, p.max_side)
     latar = baca_rgb(bg, p.max_side)
     tri = siapkan_trimap(img, trimap, mask, p.band)
-    acuan = None
+    acuan, info = None, {}
     if ref:
         acuan = baca_rgb(ref)
         acuan = cv2.resize(acuan, (latar.shape[1], latar.shape[0]), interpolation=cv2.INTER_AREA)
-    return img, latar, tri, acuan
+        acuan, info = selaraskan(acuan, latar)
+        if posisi_dari_ref:
+            p.pos_x, p.pos_y, p.tinggi, info["box_acuan"] = posisi_dari_acuan(acuan, latar)
+    return img, latar, tri, acuan, info

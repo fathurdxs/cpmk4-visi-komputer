@@ -5,8 +5,8 @@ Muhammad Fathur Aziz, 5054241043
 |---|---|
 | Alat | Claude Opus 5.5 (Anthropic), lewat Claude Code (aplikasi desktop) |
 | Tujuan | Membaca PDF ketentuan, menghitung penugasan NRP, menulis kerangka kode pipeline Track M (matting, compositing, harmonization, metrik, ablation, run_all, demo) dan templat dokumen, serta menguji kode pada citra sintetis |
-| Prompt utama | "lihat folder Tugas-4 disitu ada ketentuan penugasan, bisakah kamu bantu" |
-| Bagian dari AI | `src/*.py`, `demo.py`, `run_all.py`, `scripts/*.py`, `requirements.txt`, kerangka `README.md`, templat `LOGBOOK.md` dan `HIPOTESIS.md` (hanya judul dan pertanyaan pemandu) |
+| Prompt utama | "lihat folder Tugas-4 disitu ada ketentuan penugasan, bisakah kamu bantu"; "aku udah nambahkan nrp yang kurang dan skenario yang kreatin, sepertinya itu dulu untuk progress minggu ini, bisakah kamu kerjakan" |
+| Bagian dari AI | `src/*.py` (termasuk `src/acuan.py`: penyelarasan foto acuan), `demo.py`, `run_all.py`, `scripts/*.py` (termasuk alat `gambar_trimap.py`; trimap-nya tetap saya gambar sendiri), `requirements.txt`, kerangka `README.md`, templat `LOGBOOK.md` dan `HIPOTESIS.md` (hanya judul dan pertanyaan pemandu) |
 | Yang saya ubah | (isi sendiri: apa yang diperbaiki/ditulis ulang dan alasannya) |
 
 Bagian yang **tidak** dibuat AI: semua foto data, trimap dan anotasi alpha GT, isi HIPOTESIS.md, analisis kasus gagal, perbandingan hipotesis vs. hasil, dan survei responden.
@@ -19,4 +19,10 @@ Bagian yang **tidak** dibuat AI: semua foto data, trimap dan anotasi alpha GT, i
 - **Cara mendeteksi**: menjalankan `run_all.py` pada data uji sintetis sebelum dipakai untuk data asli.
 - **Perbaikan**: `import torch` dipindah ke baris paling atas `run_all.py` dan `demo.py` (sebelum cv2/numba), dengan komentar penjelasan. Masalah yang sama pernah terjadi di Tugas 3.
 
-### Kasus 2: (tambahkan sendiri jika menemukan saran AI lain yang salah)
+### Kasus 2: foto arsip ikut terhitung sebagai data (terjadi 2026-12-16)
+- **Kode AI**: `daftar_foto()` di `src/exif.py` mencari foto secara rekursif di `data/raw/`, sehingga foto lama di `data/raw/_lama/` (yang sudah diganti) ikut diproses.
+- **Gejala**: `siapkan_data.py kerja` mengekspor IMG_5392–5394 yang seharusnya tidak dipakai. Jika tidak ketahuan, tabel EXIF dan kolase "10 foto + frame NRP" akan berisi foto yang tidak valid.
+- **Cara mendeteksi**: membaca daftar keluaran skrip dan membandingkannya dengan isi folder.
+- **Perbaikan**: subfolder berawalan `_` dilewati, dan `data/raw/_lama/` dimasukkan ke `.gitignore`.
+
+### Kasus 3: (tambahkan sendiri jika menemukan saran AI lain yang salah)

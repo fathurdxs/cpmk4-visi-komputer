@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PIL import Image, ImageOps
+from PIL import Image
 
 from .io_utils import EKSTENSI_CITRA, baca_rgb, ubah_ukuran_maks
 from .viz import grid
@@ -13,7 +13,10 @@ TAG = {271: "Make", 272: "Model", 306: "DateTime", 36867: "DateTimeOriginal", 37
 
 
 def daftar_foto(folder):
-    return sorted(p for p in Path(folder).rglob("*") if p.suffix.lower() in EKSTENSI_CITRA)
+    """Semua foto di folder (rekursif), kecuali subfolder berawalan '_' (mis. _lama/ = arsip foto yang tidak dipakai)."""
+    folder = Path(folder)
+    return sorted(p for p in folder.rglob("*") if p.suffix.lower() in EKSTENSI_CITRA
+                  and not any(b.startswith("_") for b in p.relative_to(folder).parts[:-1]))
 
 
 def tabel_exif(folder):

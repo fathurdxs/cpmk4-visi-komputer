@@ -31,6 +31,8 @@ def argumen():
     g.add_argument("--trimap", help="trimap: hitam=BG, abu-abu=unknown, putih=FG")
     g.add_argument("--mask", help="mask biner objek; trimap dibuat otomatis dengan --band")
     ap.add_argument("--ref", help="(opsional) foto acuan objek asli di lokasi latar -> PSNR/SSIM/LPIPS")
+    ap.add_argument("--posisi-dari-acuan", action="store_true",
+                    help="letakkan objek di posisi objek pada --ref (abaikan --pos-x/--pos-y/--tinggi)")
     ap.add_argument("--out", default="results/demo")
     for k, v in d.dict().items():
         ap.add_argument("--" + k.replace("_", "-"), type=type(v), default=v)
@@ -45,7 +47,10 @@ def main():
     print("Parameter:", p.dict())
 
     t0 = time.perf_counter()
-    img, bg, tri, ref = baca_scene(a.fg, a.bg, p, a.trimap, a.mask, a.ref)
+    img, bg, tri, ref, info = baca_scene(a.fg, a.bg, p, a.trimap, a.mask, a.ref, a.posisi_dari_acuan)
+    if info:
+        print("Acuan diselaraskan ke latar:", info, "| posisi dipakai:",
+              dict(pos_x=round(p.pos_x, 3), pos_y=round(p.pos_y, 3), tinggi=round(p.tinggi, 3)))
     matte = ekstrak_matte(img, tri, p)
     lap, hasil, waktu = komposit_semua(img, matte, bg, p)
     total = time.perf_counter() - t0

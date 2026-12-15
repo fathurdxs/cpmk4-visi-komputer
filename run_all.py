@@ -16,7 +16,6 @@ Keluaran
 # Windows: torch harus di-import SEBELUM cv2/numba, jika tidak c10.dll gagal dimuat (WinError 1114)
 import torch  # noqa: F401
 import argparse
-import json
 import platform
 import random
 import time
@@ -123,7 +122,7 @@ def main():
         print("data/scenes.csv belum berisi skenario; hanya EXIF & kolase yang dibuat.")
         return
     rows_lab, rows_ref, rows_t, rows_m, rows_abl = [], [], [], [], {k: [] for k in ("eps", "band", "sigma", "harm")}
-    gambar_survei = []
+    gambar_survei, rows_acuan = [], []
 
     for _, row in scenes.iterrows():
         sc = row.scene
@@ -131,9 +130,22 @@ def main():
         print(f"[2] scene {sc}")
         out = RES / "scenes" / sc
         out.mkdir(parents=True, exist_ok=True)
-        img, bg, tri, ref = baca_scene(path_data(row.fg), path_data(row.bg), p,
-                                       path_data(opsional(row, "trimap")), path_data(opsional(row, "mask")),
-                                       path_data(opsional(row, "ref")))
+        tri_path, mask_path = path_data(opsional(row, "trimap")), path_data(opsional(row, "mask"))
+        if not any(x and Path(x).exists() for x in (tri_path, mask_path)):
+            print(f"    LEWATI: trimap/mask belum ada ({tri_path or mask_path})")
+            continue
+        if tri_path and not Path(tri_path).exists():
+            tri_path = None
+        if mask_path and not Path(mask_path).exists():
+            mask_path = None
+        # posisi diambil dari foto acuan jika kolom pos_x kosong
+        auto_pos = opsional(row, "ref") is not None and opsional(row, "pos_x") is None
+        img, bg, tri, ref, info = baca_scene(path_data(row.fg), path_data(row.bg), p, tri_path, mask_path,
+                                             path_data(opsional(row, "ref")), auto_pos)
+        if info:
+            rows_acuan.append({"scene": sc, "inlier": info.get("inlier"), "geser_kamera_px": info.get("geser_px"),
+                               "pos_x": p.pos_x, "pos_y": p.pos_y, "tinggi": p.tinggi,
+                               "posisi_otomatis": auto_pos})
         matte = ekstrak_matte(img, tri, p)
         lap, hasil, waktu = komposit_semua(img, matte, bg, p)
         A = lap["alpha"]
@@ -186,8 +198,8 @@ def main():
                 mt = ekstrak_matte(img, tri, q)
                 for r in eval_matte(mt["alpha"], tri, gts):
                     rows_abl["eps"].append({"scene": sc, "epsilon": eps, "detik": mt["t_matting"], **r})
-            if opsional(row, "mask"):
-                mask = baca_gray(path_data(row["mask"]), img.shape[:2])
+            if mask_path:
+                mask = baca_gray(mask_path, img.shape[:2])
                 for b in ABL_BAND[:n]:
                     t2 = trimap_dari_mask(mask, b)
                     mt = ekstrak_matte(img, t2, p)
@@ -214,6 +226,10 @@ def main():
 
     # 3. tabel
     print("[3] tabel & grafik")
+    if not rows_t:
+        print("Belum ada scene yang bisa dijalankan (trimap/mask belum dibuat).")
+        return
+    pd.DataFrame(rows_acuan).to_csv(tab / "penyelarasan_acuan.csv", index=False)
     pd.DataFrame(rows_lab).to_csv(tab / "lab_harmonization.csv", index=False)
     pd.DataFrame(rows_t).to_csv(tab / "waktu.csv", index=False)
     if rows_ref:
