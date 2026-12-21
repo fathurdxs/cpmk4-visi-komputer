@@ -12,3 +12,5 @@
 scene,fg,bg,trimap,mask,ref,pos_x,pos_y,tinggi,zoom,kondisi
 s01_mawar,raw/IMG_5386.HEIC,raw/IMG_5400.HEIC,anotasi/trimap_5386.png,,raw/IMG_5399.HEIC,,,,,tepi halus + wadah transparan (kamar -> ruang tengah)
 s02_kreatin,raw/IMG_5403.HEIC,raw/IMG_5407.HEIC,anotasi/trimap_5403.png,,raw/IMG_5406.HEIC,,,,,tepi tegas (kamar -> lorong)
+s03_boneka,raw/IMG_5529.HEIC,raw/IMG_5526.HEIC,anotasi/trimap_5529.png,,raw/IMG_5525.HEIC,,,,,tepi halus berbulu (meja monitor -> rak)
+s04_cup,raw/IMG_5531.HEIC,raw/IMG_5536.HEIC,anotasi/trimap_5531.png,,raw/IMG_5534.HEIC,,,,,objek transparan - kasus gagal (meja -> kotak keyboard)

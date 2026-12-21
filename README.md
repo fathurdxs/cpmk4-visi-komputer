@@ -80,7 +80,7 @@ Foto latar dan foto acuan dipotret dengan HP genggam, jadi `run_all.py` menyelar
 
 ## Data personal
 
-Ketentuan Track M: minimal 10 foto, masing-masing dengan 1 frame NRP (kertas NRP + tanggal, di lokasi yang sama). Semua foto: iPhone 16, lensa utama 1× (kecuali frame IMG_5389, 0.5×), 16 Desember 2026. Kolase: `results/figures/kolase_data.png`, EXIF: `results/tables/exif.csv`.
+Ketentuan Track M: minimal 10 foto, masing-masing dengan 1 frame NRP (kertas NRP + tanggal, di lokasi yang sama). Total 12 foto utama (4 skenario × objek/latar/acuan) + 13 frame NRP = 25 berkas HEIC. Semua foto: iPhone 16, lensa utama 1× (kecuali IMG_5389, IMG_5531–5533 yang 0.5×; latar dan acuan setiap skenario selalu 1× dari posisi HP yang sama). s01–s02 dipotret 16 Desember 2026, s03–s04 dipotret 21 Desember 2026. Kolase: `results/figures/kolase_data.png`, EXIF: `results/tables/exif.csv`.
 
 | Scene | Peran | Foto | Frame NRP | Isi | Lokasi / cahaya |
 |---|---|---|---|---|---|
@@ -90,10 +90,19 @@ Ketentuan Track M: minimal 10 foto, masing-masing dengan 1 frame NRP (kertas NRP
 | s02_kreatin | objek (FG) | IMG_5403 | IMG_5389 | toples kreatin | meja kamar, L* ≈ 62 |
 | s02_kreatin | latar (BG) | IMG_5407 | IMG_5409 | pagar/railing kosong | lorong kos, L* ≈ 61 |
 | s02_kreatin | acuan | IMG_5406 | IMG_5408 | toples yang sama di pagar, posisi HP sama | lorong kos |
+| s03_boneka | objek (FG) | IMG_5529 | IMG_5530 | boneka naga berbulu | meja kamar, latar layar monitor, L* ≈ 51, b* ≈ 12 (lebih hangat) |
+| s03_boneka | latar (BG) | IMG_5526 | IMG_5528 | rak putih tanpa boneka | rak kamar, L* ≈ 61, b* ≈ 3 |
+| s03_boneka | acuan | IMG_5525 | IMG_5527 | boneka yang sama di rak, posisi HP sama | rak kamar |
+| s04_cup | objek (FG) | IMG_5531 | IMG_5532, IMG_5533 | cup takar beras plastik bening | meja kamar (lensa 0.5×), L* ≈ 60 |
+| s04_cup | latar (BG) | IMG_5536 | IMG_5537 | kotak keyboard kosong | L* ≈ 58 |
+| s04_cup | acuan | IMG_5534 | IMG_5535 | cup yang sama di atas kotak, posisi HP sama | |
+
+Penyelarasan latar ↔ acuan (ORB + RANSAC, ukuran 600×800): s03 2242 inlier, geser 0,5 px; s04 1181 inlier, geser 2,5 px.
 
 Status kondisi sulit (wajib Track M):
-- Tepi halus ≥ 2: kelopak bergerigi + tangkai bunga (s01) ✔; **masih kurang 1** (rencana: boneka berbulu).
-- Pasangan beda cahaya nyata ≥ 2: s01 (kamar redup → ruang tengah terang) ✔ sebagian, karena keduanya dalam ruangan malam; s02 cahayanya hampir sama (L* 62 vs 61), jadi lebih cocok sebagai kasus kontrol. **Masih perlu** pasangan dalam vs. luar atau siang vs. malam (rencana: boneka dekat jendela siang → teras malam).
+- Tepi halus ≥ 2: kelopak + tangkai bunga (s01) ✔, bulu boneka (s03) ✔.
+- Objek transparan / kasus gagal yang disengaja: cup bening (s04) dan gelas plastik pada s01.
+- Pasangan beda cahaya nyata ≥ 2: s01 (L* 44 → 63) dan s03 (L* 51 → 61, b* 12 → 3) beda kecerahan dan warna, tetapi keempatnya foto dalam ruangan malam dengan lampu. s02 dan s04 cahayanya hampir sama (kasus kontrol). **Belum ada** pasangan dalam vs. luar atau siang vs. malam seperti contoh di ketentuan.
 
 ## Pernyataan izin
 

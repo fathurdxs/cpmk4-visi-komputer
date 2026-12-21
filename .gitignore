@@ -10,3 +10,4 @@ __pycache__/
 *.pdf
 # Arsip foto lama yang diganti (lensa 0.5x / posisi kamera berubah), tidak dipakai
 data/raw/_lama/
+*.zip
