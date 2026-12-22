@@ -11,3 +11,6 @@ __pycache__/
 # Arsip foto lama yang diganti (lensa 0.5x / posisi kamera berubah), tidak dipakai
 data/raw/_lama/
 *.zip
+
+# dibuat ulang oleh scripts/buat_form_survei.py
+results/survei/form_survei.gs

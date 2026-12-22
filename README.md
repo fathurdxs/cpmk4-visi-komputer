@@ -12,7 +12,7 @@ NRP 505424**1043** → tiga digit terakhir D3 = 0, D2 = 4, D1 = 3
 | D2 = 4 | 4 mod 3 = 1 | Poisson | Metode blending kedua: Poisson blending `cv2.seamlessClone(..., cv2.NORMAL_CLONE)` |
 | D3 = 0 | 0 mod 2 = 0 | Closed-form | Closed-form matting (pymatting, Levin dkk. 2008) dengan **trimap buatan sendiri** |
 
-Jadi yang dibandingkan: **feathering vs. alpha compositing (matte closed-form) vs. Poisson NORMAL_CLONE**, masing-masing dengan dan tanpa harmonization Lab.
+Jadi yang dibandingkan: **feathering vs. alpha compositing (matte closed-form) vs. Poisson NORMAL_CLONE**, masing-masing tanpa harmonization, dengan harmonization Lab `+harm` (statistik objek disamakan dengan latar di sekitarnya, sesuai rumus Reinhard pada ketentuan), dan dengan varian `+harm_latar` (statistik latar asal di foto FG dipindahkan ke latar baru, sehingga warna asli objek dipertahankan). Total 9 metode.
 
 ## Cara menjalankan
 
@@ -38,7 +38,7 @@ Parameter yang bisa diubah saat demo (semua ada di `src/pipeline.py`, kelas `Par
 | `--radius` | 1 | jendela lokal matting (1 berarti 3×3) |
 | `--sigma` | 3 | sigma Gaussian feathering (baseline) |
 | `--poisson-dilate` | 5 | pelebaran mask Poisson (piksel) |
-| `--harm-kekuatan` | 1.0 | 0 = tanpa harmonization, 1 = statistik Lab objek disamakan penuh dengan latar |
+| `--harm-kekuatan` | 1.0 | 0 = tanpa harmonization, 1 = penuh (berlaku untuk `+harm` dan `+harm_latar`) |
 | `--harm-acuan` | cincin | `cincin` = latar di sekitar objek, `global` = seluruh latar |
 | `--pos-x --pos-y --tinggi` | 0.5 0.95 0.5 | posisi tengah-bawah dan tinggi objek di latar (pecahan) |
 | `--max-side` | 800 | ukuran kerja; closed-form makin lambat untuk citra besar |
@@ -53,10 +53,10 @@ run_all.py            satu perintah untuk semua eksperimen (seed 4043)
 demo.py               pipeline CLI untuk live demo
 src/matting.py        trimap, closed-form matting, estimasi foreground
 src/compositing.py    penempatan objek, feathering, persamaan compositing, Poisson NORMAL_CLONE
-src/harmonize.py      transfer mean/std per kanal Lab (Reinhard)
+src/harmonize.py      transfer mean/std per kanal Lab (Reinhard): objek -> latar (+harm) dan latar asal -> latar baru (+harm_latar)
 src/metrics.py        SAD/MSE alpha, PSNR/SSIM/LPIPS, selisih statistik Lab
 src/viz.py, exif.py   grid + zoom, grafik ablation, tabel EXIF, kolase
-scripts/              siapkan_data.py (ukuran kerja, crop GT, cek trimap), unduh_bobot.py
+scripts/              gambar_trimap.py (trimap), anotasi_gt.py (GT alpha manual), siapkan_data.py (ukuran kerja, cek trimap), buat_form_survei.py (Google Form survei), unduh_bobot.py
 data/raw/             foto asli + frame NRP (EXIF utuh, bukan lewat aplikasi pesan)
 data/anotasi/         trimap/mask buatan sendiri, crop alpha GT, gt_alpha.csv
 data/scenes.csv       daftar skenario compositing
@@ -72,9 +72,9 @@ HIPOTESIS.md  LOGBOOK.md  AI_DECLARATION.md
    `python scripts/gambar_trimap.py raw/IMG_5386.HEIC anotasi/trimap_5386.png`
    (1 = FG putih, 2 = unknown abu-abu, 3 = BG hitam, klik kanan = isi area, `[` `]` ukuran kuas, `z` undo, `s` simpan). Bagian bening/transparan dan tepi halus diberi abu-abu.
 3. Cek trimap: `python scripts/siapkan_data.py cek raw/IMG_5386.HEIC anotasi/trimap_5386.png` → persentase dan overlay.
-4. Ground truth alpha (minimal 2 crop 200×200): `python scripts/siapkan_data.py crop raw/IMG_5386.HEIC X Y`, anotasi alpha crop itu dengan teliti, simpan sebagai `data/anotasi/gt_IMG_5386_X_Y.png`, lalu tambahkan barisnya di `data/anotasi/gt_alpha.csv`.
+4. Ground truth alpha (minimal 2 crop 200×200), dianotasi manual: `python scripts/anotasi_gt.py s03_boneka` → pilih kotak dengan mouse (kuning = wilayah unknown tempat SAD/MSE dihitung), lalu cat alpha pada crop yang diperbesar 4× (`0`–`4` = alpha 0/0,25/0,5/0,75/1, `h` kuas lembut untuk bulu, `v` ganti tampilan, `s` simpan). Nilai awalnya diambil dari trimap, bukan dari hasil closed-form, supaya GT tidak berasal dari metode yang dinilai. Alat ini otomatis menyimpan `data/anotasi/gt_*.png` dan mencatat barisnya di `gt_alpha.csv`.
 5. Tulis dan commit `HIPOTESIS.md`, **baru** jalankan `python run_all.py`. Scene yang trimap-nya belum ada dilewati otomatis.
-6. Survei: kirim `results/survei/<scene>_A/B/C.jpg` ke minimal 5 responden (urutan sudah diacak; **jangan** tunjukkan `kunci_JANGAN_DITUNJUKKAN.csv`). Catat jawaban di `data/survei_suara.csv`, lalu jalankan `run_all.py` lagi.
+6. Survei: kirim `results/survei/<scene>_A/B/C.jpg` ke minimal 5 responden (urutan sudah diacak; **jangan** tunjukkan `kunci_JANGAN_DITUNJUKKAN.csv`). `python scripts/buat_form_survei.py` membuat skrip Google Apps Script (`form_survei.gs`) yang menyusun Google Form-nya dan mengambil jawabannya. Catat jawaban di `data/survei_suara.csv`, lalu jalankan `run_all.py` lagi.
 
 Foto latar dan foto acuan dipotret dengan HP genggam, jadi `run_all.py` menyelaraskan acuan ke latar dengan homography (ORB + RANSAC, `src/acuan.py`) sebelum PSNR/SSIM/LPIPS dihitung. Jika `pos_x` di `scenes.csv` dikosongkan, posisi dan tinggi objek diambil dari letak objek di foto acuan. Besar geseran kamera dicatat di `results/tables/penyelarasan_acuan.csv`.
 
