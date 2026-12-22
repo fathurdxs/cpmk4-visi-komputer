@@ -10,11 +10,13 @@ import numpy as np
 
 from . import compositing as comp
 from .acuan import posisi_dari_acuan, selaraskan
-from .harmonize import harmonisasi_lab
+from .harmonize import harmonisasi_lab, harmonisasi_latar, statistik_latar_asal
 from .io_utils import baca_gray, baca_rgb
 from .matting import closed_form_matte, estimasi_foreground, rapikan_trimap, trimap_dari_mask
 
-METODE = ["feather", "feather+harm", "alpha_cf", "alpha_cf+harm", "poisson", "poisson+harm"]
+METODE = ["feather", "feather+harm", "feather+harm_latar",
+          "alpha_cf", "alpha_cf+harm", "alpha_cf+harm_latar",
+          "poisson", "poisson+harm", "poisson+harm_latar"]
 
 
 @dataclass
@@ -67,6 +69,11 @@ def komposit_semua(img, matte, bg, p: Param, metode=METODE):
     def harm(x):
         return harmonisasi_lab(x, A, bg, p.harm_kekuatan, p.harm_acuan)
 
+    stat_asal = statistik_latar_asal(img, matte["alpha"]) if any(m.endswith("harm_latar") for m in metode) else None
+
+    def harm_latar(x):
+        return harmonisasi_latar(x, A, bg, stat_asal, p.harm_kekuatan)
+
     if "feather" in metode:
         ukur("feather", lambda: comp.feather_blend(lap["raw"], A, bg, p.sigma))
     if "feather+harm" in metode:
@@ -80,6 +87,13 @@ def komposit_semua(img, matte, bg, p: Param, metode=METODE):
     if "poisson+harm" in metode:
         ukur("poisson+harm", lambda: comp.poisson_blend(harm(lap["raw"]), A, bg, p.poisson_dilate,
                                                         cv2.NORMAL_CLONE))
+    if "feather+harm_latar" in metode:
+        ukur("feather+harm_latar", lambda: comp.feather_blend(harm_latar(lap["raw"]), A, bg, p.sigma))
+    if "alpha_cf+harm_latar" in metode:
+        ukur("alpha_cf+harm_latar", lambda: comp.alpha_composite(harm_latar(lap["F"]), A, bg))
+    if "poisson+harm_latar" in metode:
+        ukur("poisson+harm_latar", lambda: comp.poisson_blend(harm_latar(lap["raw"]), A, bg, p.poisson_dilate,
+                                                              cv2.NORMAL_CLONE))
     return lap, hasil, waktu
 
 

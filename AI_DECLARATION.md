@@ -25,4 +25,8 @@ Bagian yang **tidak** dibuat AI: semua foto data, trimap dan anotasi alpha GT, i
 - **Cara mendeteksi**: membaca daftar keluaran skrip dan membandingkannya dengan isi folder.
 - **Perbaikan**: subfolder berawalan `_` dilewati, dan `data/raw/_lama/` dimasukkan ke `.gitignore`.
 
-### Kasus 3: (tambahkan sendiri jika menemukan saran AI lain yang salah)
+### Kasus 3: harmonization mengubah warna asli objek (terjadi 2026-12-21)
+- **Kode AI**: `harmonisasi_lab()` di `src/harmonize.py` menyamakan mean/std Lab *objek* dengan mean/std *latar di sekitarnya*. AI menganggap ini sudah benar karena sesuai rumus pada ketentuan.
+- **Gejala**: setelah `run_all.py` pertama kali dijalankan pada data asli, mawar merah berubah menjadi putih/abu-abu dan boneka oranye menjadi abu-abu (`results/figures/grid_s01_mawar.png`, `grid_s03_boneka.png`). PSNR semua metode `+harm` justru turun ±0,6–1,0 dB dibanding tanpa harmonization.
+- **Cara mendeteksi**: melihat grid hasil, bukan hanya tabel selisih Lab (tabel Lab justru terlihat "berhasil" karena selisihnya hampir 0).
+- **Perbaikan**: ditambahkan varian `harmonisasi_latar()` (`+harm_latar`) yang hanya memindahkan perubahan cahaya dari latar asal ke latar baru. Versi lama tetap dipertahankan sebagai pembanding.

@@ -121,7 +121,7 @@ def main():
     if scenes.empty:
         print("data/scenes.csv belum berisi skenario; hanya EXIF & kolase yang dibuat.")
         return
-    rows_lab, rows_ref, rows_t, rows_m, rows_abl = [], [], [], [], {k: [] for k in ("eps", "band", "sigma", "harm")}
+    rows_lab, rows_ref, rows_t, rows_m, rows_abl = [], [], [], [], {k: [] for k in ("eps", "band", "sigma", "harm", "harm_latar")}
     gambar_survei, rows_acuan = [], []
 
     for _, row in scenes.iterrows():
@@ -221,6 +221,11 @@ def main():
             if ref is not None:
                 r.update(metrik_citra(h["alpha_cf+harm"], ref, lap["box"]))
             rows_abl["harm"].append(r)
+            _, h, _ = komposit_semua(img, matte, bg, q, metode=["alpha_cf+harm_latar"])
+            r = {"scene": sc, "harm_kekuatan": k, **selisih_lab(h["alpha_cf+harm_latar"], A)}
+            if ref is not None:
+                r.update(metrik_citra(h["alpha_cf+harm_latar"], ref, lap["box"]))
+            rows_abl["harm_latar"].append(r)
 
         gambar_survei.append((sc, {m: hasil[m] for m in SURVEI_METODE}))
 
@@ -259,6 +264,10 @@ def main():
     df.to_csv(tab / "ablasi_harmonization.csv", index=False)
     ys = ["dmean_L", "dmean_a", "dmean_b"] + [c for c in ("lpips_obj",) if c in df]
     plot_ablasi(df, "harm_kekuatan", ys, fig / "ablasi_harmonization.png", "Ablation kekuatan harmonization Lab")
+    df = pd.DataFrame(rows_abl["harm_latar"])
+    df.to_csv(tab / "ablasi_harmonization_latar.csv", index=False)
+    plot_ablasi(df, "harm_kekuatan", ys, fig / "ablasi_harmonization_latar.png",
+                "Ablation kekuatan harmonization Lab (latar asal -> latar baru)")
 
     # 5. survei subjektif: urutan diacak (seed tetap), kunci disimpan terpisah
     kunci = []
@@ -293,7 +302,8 @@ def ringkasan(tab, perangkat, durasi):
                         ("survei_rekap", "Survei subjektif: jumlah suara 'paling realistis'"),
                         ("ablasi_epsilon", "Ablation epsilon"), ("ablasi_band", "Ablation band trimap"),
                         ("ablasi_sigma", "Ablation sigma feathering"),
-                        ("ablasi_harmonization", "Ablation kekuatan harmonization")]:
+                        ("ablasi_harmonization", "Ablation kekuatan harmonization (objek -> latar)"),
+                        ("ablasi_harmonization_latar", "Ablation kekuatan harmonization (latar asal -> latar baru)")]:
         f = tab / f"{nama}.csv"
         if f.exists():
             df = pd.read_csv(f)

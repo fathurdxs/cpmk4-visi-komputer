@@ -27,9 +27,11 @@ def grid(daftar, path, kolom=4, judul=None, zoom=None, lebar=4.0):
             axes[r + 1, c].imshow(np.clip(im[y : y + h, x : x + w], 0, 1), cmap=cmap, vmin=0, vmax=1,
                                   interpolation="nearest")
             axes[r + 1, c].set_title(f"zoom: {t}", fontsize=9)
+    tinggi_fig = fig.get_figheight()
     if judul:
-        fig.suptitle(judul)
-    fig.tight_layout()
+        fig.suptitle(judul, y=1 - 0.15 / tinggi_fig, va="top")
+    # sisakan ruang +-0.45 inci di atas untuk judul, berapa pun jumlah barisnya
+    fig.tight_layout(rect=(0, 0, 1, 1 - (0.45 / tinggi_fig if judul else 0)))
     fig.savefig(path, dpi=120)
     plt.close(fig)
 
