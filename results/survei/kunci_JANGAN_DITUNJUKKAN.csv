@@ -1,0 +1,13 @@
+scene,pilihan,metode
+s01_mawar,A,feather
+s01_mawar,B,poisson
+s01_mawar,C,alpha_cf+harm
+s02_kreatin,A,poisson
+s02_kreatin,B,feather
+s02_kreatin,C,alpha_cf+harm
+s03_boneka,A,poisson
+s03_boneka,B,feather
+s03_boneka,C,alpha_cf+harm
+s04_cup,A,poisson
+s04_cup,B,feather
+s04_cup,C,alpha_cf+harm
