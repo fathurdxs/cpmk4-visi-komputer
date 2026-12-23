@@ -51,6 +51,7 @@ Keluaran demo ada di `results/demo/`: `grid_komposit.png` (semua metode + zoom),
 ```
 run_all.py            satu perintah untuk semua eksperimen (seed 4043)
 demo.py               pipeline CLI untuk live demo
+main.ipynb            notebook live demo + hasil, hipotesis, dan kasus gagal (memakai fungsi di src/)
 src/matting.py        trimap, closed-form matting, estimasi foreground
 src/compositing.py    penempatan objek, feathering, persamaan compositing, Poisson NORMAL_CLONE
 src/harmonize.py      transfer mean/std per kanal Lab (Reinhard): objek -> latar (+harm) dan latar asal -> latar baru (+harm_latar)
