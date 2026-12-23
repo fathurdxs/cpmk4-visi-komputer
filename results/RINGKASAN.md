@@ -2,7 +2,7 @@
 
 Perangkat: Windows 11 | Intel64 Family 6 Model 183 Stepping 1, GenuineIntel | CPU  
 Seed: 4043  
-Durasi run_all: 84.0 s
+Durasi run_all: 188.8 s
 
 ## PSNR/SSIM/LPIPS vs. foto acuan (rata-rata)
 
@@ -22,9 +22,9 @@ Durasi run_all: 84.0 s
 
 | alpha           |   SAD |     MSE |
 |:----------------|------:|--------:|
-| closed-form     | 609.2 | 0.04615 |
-| feather sigma=3 | 789.5 | 0.04036 |
-| mask biner      | 708   | 0.0728  |
+| closed-form     | 551.2 | 0.03677 |
+| feather sigma=3 | 768.3 | 0.03645 |
+| mask biner      | 636   | 0.06189 |
 
 ## Selisih statistik Lab FG vs. latar sekitar
 
@@ -71,20 +71,30 @@ Durasi run_all: 84.0 s
 | s04_cup     | poisson+harm                |    9.45   |   2.976  |   0.1793  |  0.03404 |  0.77     |  1.016    |
 | s04_cup     | poisson+harm_latar          |    5.896  |  12.92   |   0.1387  |  0.257   |  0.4752   |  1.778    |
 
+## Survei subjektif: jumlah suara 'paling realistis'
+
+| scene       |   alpha_cf+harm |   feather |   poisson |
+|:------------|----------------:|----------:|----------:|
+| s01_mawar   |               0 |         7 |         0 |
+| s02_kreatin |               2 |         3 |         2 |
+| s03_boneka  |               0 |         6 |         1 |
+| s04_cup     |               3 |         0 |         4 |
+| TOTAL       |               5 |        16 |         7 |
+
 ## Ablation epsilon
 
 | scene      |   epsilon |   SAD |     MSE |   detik |
 |:-----------|----------:|------:|--------:|--------:|
-| s01_mawar  |    1e-07  | 740.9 | 0.06016 |  0.2204 |
-| s01_mawar  |    1e-06  | 734.1 | 0.05923 |  0.1651 |
-| s01_mawar  |    1e-05  | 739.9 | 0.05887 |  0.1556 |
-| s01_mawar  |    0.0001 | 739.6 | 0.05857 |  0.1595 |
-| s01_mawar  |    0.001  | 761.5 | 0.05832 |  0.1611 |
-| s03_boneka |    1e-07  | 477.6 | 0.03215 |  0.2274 |
-| s03_boneka |    1e-06  | 475.3 | 0.03206 |  0.1711 |
-| s03_boneka |    1e-05  | 467.7 | 0.03159 |  0.162  |
-| s03_boneka |    0.0001 | 465.5 | 0.03098 |  0.1598 |
-| s03_boneka |    0.001  | 515.6 | 0.03281 |  0.1591 |
+| s01_mawar  |    1e-07  | 624.8 | 0.04139 |  0.3865 |
+| s01_mawar  |    1e-06  | 619.2 | 0.04062 |  0.3698 |
+| s01_mawar  |    1e-05  | 626.1 | 0.04041 |  0.3577 |
+| s01_mawar  |    0.0001 | 626.2 | 0.04014 |  0.3647 |
+| s01_mawar  |    0.001  | 648   | 0.0399  |  0.3573 |
+| s03_boneka |    1e-07  | 477.6 | 0.03215 |  0.2121 |
+| s03_boneka |    1e-06  | 475.3 | 0.03206 |  0.168  |
+| s03_boneka |    1e-05  | 467.7 | 0.03159 |  0.1778 |
+| s03_boneka |    0.0001 | 465.5 | 0.03098 |  0.1606 |
+| s03_boneka |    0.001  | 515.6 | 0.03281 |  0.154  |
 
 ## Ablation sigma feathering
 
@@ -169,14 +179,14 @@ Durasi run_all: 84.0 s
 
 | langkah             |   detik |
 |:--------------------|--------:|
-| alpha_cf            |   0.014 |
-| alpha_cf+harm       |   0.081 |
-| alpha_cf+harm_latar |   0.084 |
-| closed-form matting |   0.201 |
-| estimasi foreground |   0.122 |
-| feather             |   0.017 |
-| feather+harm        |   0.074 |
-| feather+harm_latar  |   0.090 |
-| poisson             |   0.048 |
-| poisson+harm        |   0.096 |
-| poisson+harm_latar  |   0.102 |
+| alpha_cf            |   0.032 |
+| alpha_cf+harm       |   0.187 |
+| alpha_cf+harm_latar |   0.188 |
+| closed-form matting |   0.505 |
+| estimasi foreground |   0.127 |
+| feather             |   0.036 |
+| feather+harm        |   0.206 |
+| feather+harm_latar  |   0.189 |
+| poisson             |   0.086 |
+| poisson+harm        |   0.258 |
+| poisson+harm_latar  |   0.248 |

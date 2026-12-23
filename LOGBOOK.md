@@ -10,21 +10,25 @@ Isi setiap kali bekerja, termasuk percobaan yang gagal. Ketentuan: harus ada pro
 | 2026-12-21 | Menulis dan commit HIPOTESIS.md (21.29) sebelum eksperimen. Memotret skenario boneka berbulu (s03) dan cup beras bening (s04) di kamar kos (21.38–21.42), masing-masing objek/latar/acuan + frame NRP | 13 foto baru dari Google Drive (zip berisi duplikat "(1)" yang identik, tidak dipakai). Penyelarasan latar ↔ acuan sangat baik: s03 geser 0,5 px, s04 geser 2,5 px. Total sekarang 12 foto utama + 13 frame NRP | Menggambar trimap s01–s04, anotasi 2 crop GT, lalu menjalankan `run_all.py`. Pasangan beda cahaya masih semuanya dalam ruangan malam |
 | 2026-12-21 | Menggambar trimap s01–s04 sendiri dengan `scripts/gambar_trimap.py` (unknown 3–5%), lalu menjalankan `run_all.py` pertama kali pada data asli | Selesai 143 s; closed-form rata-rata 0,43 s per foto. Poisson PSNR tertinggi (20,03 dB). Harmonization `+harm` membuat mawar dan boneka berubah warna menjadi putih/abu-abu dan menurunkan PSNR. Cup bening membawa tekstur kayu meja asal | Menambahkan varian harmonization `+harm_latar` (latar asal → latar baru); hasilnya PSNR tertinggi (20,31 dB) dan warna objek lebih terjaga (mawar tetap merah, tapi lebih kecokelatan). Berikutnya: anotasi 2 crop GT (SAD/MSE + ablasi epsilon), survei, analisis kasus gagal |
 | 2026-12-22 | Anotasi GT alpha manual 2 crop 200×200 dengan `scripts/anotasi_gt.py` (alat dibuat dengan bantuan AI, dicat sendiri): boneka di (187, 235) dan mawar di (146, 170). Menjalankan ulang `run_all.py`. Membuat Google Form survei dengan bantuan AI (4 pertanyaan, urutan metode diacak) dan mulai menyebarkannya | **Percobaan pertama gagal**: nilai alpha di pita tepi banyak yang terbalik (sisi dalam 0,25, sisi luar 0,75), sehingga SAD closed-form 2420, lebih buruk dari feather 1921. Setelah GT dicat ulang: SAD rata-rata closed-form 609, mask biner 708, feather σ=3 789; MSE rata-rata feather 0,040, closed-form 0,046, mask biner 0,073. Ablasi epsilon hampir datar dari 1e-7 sampai 1e-4, SAD naik di 1e-3 | Kesalahan GT ketahuan saat dicek dengan bantuan AI (komposit di atas hijau dan sebaran nilai alpha); mulai sekarang GT dicek dulu sebelum angkanya dipakai; hasil dengan GT pertama dibuang. Di form, gambar sempat tidak muncul di browser seorang teman, normal setelah di-refresh. Berikutnya: mengumpulkan ≥5 responden, menulis kasus gagal dan tabel hipotesis vs hasil, PPT, video |
+| 2026-12-23 | Mengambil jawaban survei, menghapus strip latar yang salah dicat di GT mawar (kanan bawah), menjalankan ulang `run_all.py`, menulis 3 kasus gagal, dan menyusun PPT dengan bantuan AI | Survei 7 responden (28 suara): feather 16, Poisson 7, `alpha_cf+harm` 5. Dengan GT yang diperbaiki, SAD rata-rata closed-form 551, mask biner 636, feather σ=3 768; MSE closed-form 0,0368 hampir sama dengan feather 0,0364 | Angka SAD/MSE dan ablasi epsilon tanggal 22 Des diganti dengan angka ini. Berikutnya: mengisi hipotesis vs hasil, merekam video, latihan `demo.py` |
 |  |  |  |  |
 
 ## Kasus gagal (minimal 3, ditulis sendiri)
 
-### Kasus 1
-- Gambar + zoom: `results/...`
-- Penyebab (rujuk teori, misalnya ghosting, color bleeding, color line model):
-- Usulan perbaikan:
+### Kasus 1: Cup Transparan
 
-### Kasus 2
-- Gambar + zoom:
-- Penyebab:
-- Usulan perbaikan:
+- **Gambar + zoom:** `grid_s04_cup.png` dan `trimap.png`
+- **Penyebab:** Di bagian dalam cup, nilai alpha adalah 1. Artinya, berdasarkan rumus \(I = \alpha F + (1-\alpha)B\), hasil gambar hanya mengambil warna dari foreground (F), karena bagian background (B) dikalikan 0. Padahal, cup sebenarnya transparan dan masih memperlihatkan serat kayu di belakangnya. Karena itu, serat kayu bisa ikut masuk ke hasil perkiraan warna foreground. Akibatnya, warna cup menjadi kurang tepat.
+- **Usulan perbaikan:** Menggunakan nilai alpha yang lebih sesuai dengan tingkat transparansi cup. Selain itu, perlu metode khusus untuk objek transparan agar warna dan tekstur background yang terlihat melalui cup tidak ikut dianggap sebagai warna objek.
 
-### Kasus 3
-- Gambar + zoom:
-- Penyebab:
-- Usulan perbaikan:
+### Kasus 2: Mawar Berubah Warna dengan +Harm
+
+- **Gambar + zoom:** `grid_s01_mawar.png` dan `ablasi_harmonization.png`
+- **Penyebab:** Harmonization mencoba menyamakan warna mawar dengan warna background. Namun, proses ini juga mengubah warna asli kelopak mawar yang berwarna merah. Akibatnya, warna mawar terlihat kurang alami. Hal ini terlihat dari nilai PSNR: hasil terbaik ada pada kekuatan 0,25, yaitu 19,60 dB. Ketika kekuatannya dinaikkan menjadi 1, PSNR turun menjadi 17,57 dB.
+- **Usulan perbaikan:** Mengurangi kekuatan harmonization agar warna asli mawar tidak terlalu banyak berubah. Harmonization juga sebaiknya dilakukan secukupnya, hanya untuk mengurangi perbedaan warna yang mengganggu.
+
+### Kasus 3: Ujung dan Celah Kelopak Mawar
+
+- **Gambar + zoom:** `grid_matte.png` mawar, terutama ujung kelopak sebelah kanan dan celah antar kelopak.
+- **Penyebab:** Pada bagian ujung kelopak yang runcing, alpha hasil closed-form matting justru menjadi setengah transparan, padahal kelopak tersebut masih merupakan bagian utuh dari bunga. Kesalahan juga terlihat pada celah antar kelopak. Bagian seperti ini sulit diproses karena bentuknya sangat tipis dan detail. Jendela 3×3 hanya melihat area kecil di sekitar piksel, sehingga informasi yang didapat bisa kurang cukup untuk membedakan kelopak, celah, dan background dengan tepat.
+- **Usulan perbaikan:** Membuat trimap lebih teliti, terutama di bagian ujung dan celah kelopak. Selain itu, ukuran jendela atau informasi di sekitar piksel dapat disesuaikan agar bentuk kelopak yang tipis tetap dikenali sebagai objek utuh dan tidak salah dianggap transparan.

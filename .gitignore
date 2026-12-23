@@ -14,3 +14,9 @@ data/raw/_lama/
 
 # dibuat ulang oleh scripts/buat_form_survei.py
 results/survei/form_survei.gs
+
+# template asli ITS (14 MB), tidak perlu ikut repo
+ITS_Template_Presentasi_2027.pptx
+
+# file kunci sementara Office
+~$*
