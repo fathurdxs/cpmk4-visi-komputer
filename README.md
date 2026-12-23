@@ -1,6 +1,9 @@
 # Tugas CPMK 4: Matting & Compositing (Track M)
 
-**Muhammad Fathur Aziz, 5054241043** · EA234503 Visi Komputer · Tenggat 23 Desember 2026, 23.59 WIB
+**Muhammad Fathur Aziz, 5054241043** · EA234503 Visi Komputer
+
+Link Repository: https://github.com/fathurdxs/cpmk4-visi-komputer
+Link Video Demonstrasi: https://drive.google.com/file/d/16tRj-J4LU-IN1miW8H9l_pFsTN-Dwqw7/view?usp=sharing
 
 ## Penugasan NRP
 
