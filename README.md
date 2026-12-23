@@ -107,7 +107,7 @@ Status kondisi sulit (wajib Track M):
 
 ## Pernyataan izin
 
-> (Isi sendiri.) Contoh: Semua foto dipotret sendiri oleh saya pada tanggal … di … . Tidak ada orang lain yang tampak di foto. / Orang yang tampak di foto X, yaitu …, telah memberi izin untuk fotonya dipakai dalam tugas ini pada tanggal … .
+Tidak ada orang lain yang masuk ke foto.
 
 Catatan privasi: EXIF asli dari HP dapat berisi koordinat GPS. Ketentuan tugas meminta EXIF utuh, jadi sebaiknya repositori dibuat **privat** dan dosen ditambahkan sebagai kolaborator. `results/tables/exif.csv` hanya mencatat ada/tidaknya GPS, tanpa koordinat.
 
