@@ -23,6 +23,8 @@ def grid(daftar, path, kolom=4, judul=None, zoom=None, lebar=4.0):
         axes[r, c].set_title(t, fontsize=10)
         if zoom:
             x, y, w, h = zoom
+            # ukuran citra dalam satu grid bisa berbeda (FG potret, latar lanskap): geser kotak agar tetap di dalam
+            x, y = max(0, min(x, im.shape[1] - w)), max(0, min(y, im.shape[0] - h))
             axes[r, c].add_patch(patches.Rectangle((x, y), w, h, fill=False, ec="red", lw=1.5))
             axes[r + 1, c].imshow(np.clip(im[y : y + h, x : x + w], 0, 1), cmap=cmap, vmin=0, vmax=1,
                                   interpolation="nearest")

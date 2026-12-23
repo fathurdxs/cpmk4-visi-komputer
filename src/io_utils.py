@@ -41,6 +41,8 @@ def baca_gray(path, size_hw=None):
     img = Image.open(path)
     img = ImageOps.exif_transpose(img).convert("L")
     arr = np.asarray(img, dtype=np.float32) / 255.0
+    if 0 < arr.max() <= 1.5 / 255:  # mask disimpan sebagai 0/1, bukan 0/255
+        arr = arr / arr.max()
     if size_hw is not None and arr.shape[:2] != tuple(size_hw):
         arr = cv2.resize(arr, (size_hw[1], size_hw[0]), interpolation=cv2.INTER_NEAREST)
     return arr
